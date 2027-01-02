@@ -34,9 +34,30 @@ jobs:
           for skill_md in skills/*/SKILL.md; do
             [ -e "$skill_md" ] || continue
             name=$(basename "$(dirname "$skill_md")")
-            version=$(grep -m1 '^version:' "$skill_md" \
-              | sed -E 's/^version:[[:space:]]*//' \
-              | tr -d '[:space:]' || true)
+            version=$(awk '
+              NR == 1 && /^---$/ { in_fm = 1; next }
+              in_fm && /^---$/   { exit }
+              !in_fm             { next }
+              /^version:[[:space:]]*/ {
+                v = $0
+                sub(/^version:[[:space:]]*/, "", v)
+                top = v
+                next
+              }
+              /^metadata:[[:space:]]*$/ { in_meta = 1; next }
+              in_meta && /^[^[:space:]]/ { in_meta = 0 }
+              in_meta && /^[[:space:]]+version:[[:space:]]*/ {
+                v = $0
+                sub(/^[[:space:]]+version:[[:space:]]*/, "", v)
+                meta = v
+                next
+              }
+              END {
+                out = (top != "" ? top : meta)
+                gsub(/^[[:space:]"\047]+|[[:space:]"\047]+$/, "", out)
+                print out
+              }
+            ' "$skill_md")
 
             if [ -z "$version" ]; then
               echo "::warning::$name: no version in SKILL.md frontmatter, skipping"

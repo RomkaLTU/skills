@@ -16,5 +16,5 @@ This repository holds Markdown skills and one shell installer. It has no build, 
 - Every merge to `main` that touches `skills/*/SKILL.md` or `CHANGELOG.md` tags `<name>-v<version>` and publishes a GitHub Release for any version not yet tagged. A version bump is a release.
 - A skill change ships to Skills CLI users only with a bumped version, because `npx skills update` reads the frontmatter version, not tags.
 - Release notes match exact lines: `## <name>` must equal the skill directory name and `### <version>` must equal the version string, with no trailing text or spaces. A mismatch publishes the fallback note "See CHANGELOG.md".
-- The release workflow reads only the first top-level `version:` line. `skills/trau/SKILL.md` keeps its version under `metadata:`, so the workflow skips trau (no tag after `trau-v1.4.0`).
+- The release workflow reads top-level `version:` or `metadata.version:` from YAML frontmatter. `skills/trau/SKILL.md` is synced from `trau skill export` (trau ADR 0440) and keeps its version under `metadata:`.
 - `.serena/` and `skills/*-workspace/` are gitignored local state; never commit them.
